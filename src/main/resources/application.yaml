@@ -1,3 +1,10 @@
-spring:
+﻿spring:
   application:
     name: comentarios
+
+app:
+  sqlite:
+    base-dir: "D:/Documents/A_Biblia_Curso_Udemy/comentarios/databases_certas"
+    aliases:
+      genebra: "Genebra.commentaries.SQLite3"
+      hagnos: "Hagnos-c.commentaries.SQLite3"
