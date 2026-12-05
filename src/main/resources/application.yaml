@@ -1,10 +1,18 @@
-﻿spring:
+spring:
   application:
     name: comentarios
-
-app:
-  sqlite:
-    base-dir: "D:/Documents/A_Biblia_Curso_Udemy/comentarios/databases_certas"
-    aliases:
-      genebra: "Genebra.commentaries.SQLite3"
-      hagnos: "Hagnos-c.commentaries.SQLite3"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/comentarios}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      # update: cria tabelas/colunas que não existem, mas NUNCA apaga tabelas ou dados existentes
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
