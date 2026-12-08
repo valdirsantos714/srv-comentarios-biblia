@@ -21,7 +21,11 @@ public class CommentaryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Commentary>> buscarPorLivro(@RequestParam("book") String book) {
-        return ResponseEntity.ok(commentaryService.buscarPorLivro(book));
+    public ResponseEntity<List<Commentary>> buscar(
+            @RequestParam("book") String book,
+            @RequestParam("chapter") Integer chapter,
+            @RequestParam(value = "author", required = false) String author
+    ) {
+        return ResponseEntity.ok(commentaryService.buscar(book, chapter, author));
     }
 }

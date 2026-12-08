@@ -8,4 +8,15 @@ import java.util.List;
 public interface CommentaryRepository extends JpaRepository<Commentary, Long> {
 
     List<Commentary> findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(Integer bookNumber);
+
+    List<Commentary> findByBookNumberAndChapterNumberFromOrderByVerseNumberFromAsc(
+            Integer bookNumber,
+            Integer chapter
+    );
+
+    List<Commentary> findByBookNumberAndChapterNumberFromAndInfoAuthorOrderByVerseNumberFromAsc(
+            Integer bookNumber,
+            Integer chapter,
+            String author
+    );
 }

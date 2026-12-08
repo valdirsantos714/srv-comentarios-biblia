@@ -2,6 +2,9 @@ package com.valdirsantos714.biblia.comentarios.service;
 
 import com.valdirsantos714.biblia.comentarios.entity.Commentary;
 import com.valdirsantos714.biblia.comentarios.repository.CommentaryRepository;
+import com.valdirsantos714.biblia.comentarios.exception.ApiException;
+import com.valdirsantos714.biblia.comentarios.fixtures.CommentaryFixture;
+import com.valdirsantos714.biblia.comentarios.fixtures.ExceptionFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,12 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -31,84 +30,69 @@ class CommentaryServiceTest {
     private CommentaryService service;
 
     @Test
-    void givenGenesisBook_whenBuscarPorLivro_thenDelegatesToRepository() {
-        Commentary c1 = Commentary.builder()
-                .id(1L)
-                .bookNumber(10)
-                .chapterNumberFrom(1)
-                .verseNumberFrom(1)
-                .chapterNumberTo(1)
-                .verseNumberTo(3)
-                .text("Comentário sobre Gênesis 1:1-3")
-                .build();
-        Commentary c2 = Commentary.builder()
-                .id(2L)
-                .bookNumber(10)
-                .chapterNumberFrom(1)
-                .verseNumberFrom(4)
-                .chapterNumberTo(1)
-                .verseNumberTo(5)
-                .text("Comentário sobre Gênesis 1:4-5")
-                .build();
-        List<Commentary> expected = List.of(c1, c2);
+    void givenBookAndChapterWithoutAuthor_whenBuscar_thenQueriesRepository() {
+        Commentary commentary = CommentaryFixture.genesisCommentary1();
 
-        when(repository.findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(10))
-                .thenReturn(expected);
+        when(repository.findByBookNumberAndChapterNumberFromOrderByVerseNumberFromAsc(10, 1))
+                .thenReturn(List.of(commentary));
 
-        List<Commentary> result = service.buscarPorLivro("Gênesis");
+        List<Commentary> result = service.buscar("Gênesis", 1, null);
 
-        assertEquals(expected, result);
-        verify(repository, times(1))
-                .findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(10);
+        assertEquals(List.of(commentary), result);
+        verify(repository).findByBookNumberAndChapterNumberFromOrderByVerseNumberFromAsc(10, 1);
     }
 
     @Test
-    void givenBookAbbreviation_whenBuscarPorLivro_thenReturnsComments() {
-        Commentary c = Commentary.builder()
-                .id(1L)
-                .bookNumber(230)
-                .chapterNumberFrom(23)
-                .verseNumberFrom(1)
-                .chapterNumberTo(23)
-                .verseNumberTo(6)
-                .text("Salmo 23")
-                .build();
-        when(repository.findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(230))
-                .thenReturn(List.of(c));
+    void givenBookChapterAndShedd_whenBuscar_thenFiltersByAuthor() {
+        when(repository.findByBookNumberAndChapterNumberFromAndInfoAuthorOrderByVerseNumberFromAsc(
+                10, 1, "Shedd"
+        )).thenReturn(List.of());
 
-        List<Commentary> result = service.buscarPorLivro("sl");
-
-        assertEquals(1, result.size());
-        assertSame(c, result.get(0));
-    }
-
-    @Test
-    void givenNoCommentsForBook_whenBuscarPorLivro_thenReturnsEmptyList() {
-        when(repository.findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(730))
-                .thenReturn(List.of());
-
-        List<Commentary> result = service.buscarPorLivro("Apocalipse");
+        List<Commentary> result = service.buscar("Gênesis", 1, "shedd");
 
         assertTrue(result.isEmpty());
-        verify(repository).findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(730);
+        verify(repository).findByBookNumberAndChapterNumberFromAndInfoAuthorOrderByVerseNumberFromAsc(
+                10, 1, "Shedd"
+        );
     }
 
     @Test
-    void givenUnknownBook_whenBuscarPorLivro_thenThrowsIllegalArgumentException() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.buscarPorLivro("Livro Inexistente")
+    void givenBookChapterAndSpurgeon_whenBuscar_thenFiltersByAuthor() {
+        when(repository.findByBookNumberAndChapterNumberFromAndInfoAuthorOrderByVerseNumberFromAsc(
+                230, 23, "Spurgeon"
+        )).thenReturn(List.of());
+
+        service.buscar("Salmos", 23, "Spurgeon");
+
+        verify(repository).findByBookNumberAndChapterNumberFromAndInfoAuthorOrderByVerseNumberFromAsc(
+                230, 23, "Spurgeon"
         );
-        assertTrue(ex.getMessage().contains("Livro Inexistente"));
+    }
+
+    @Test
+    void givenInvalidAuthor_whenBuscar_thenThrowsAndDoesNotUseRepository() {
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.buscar("Gênesis", 1, "Calvino"));
+        assertEquals(ExceptionFixture.unavailableAuthor().getErrorCode(), exception.getErrorCode());
+
         verifyNoInteractions(repository);
     }
 
     @Test
-    void givenNullOrEmptyBook_whenBuscarPorLivro_thenThrowsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> service.buscarPorLivro(null));
-        assertThrows(IllegalArgumentException.class, () -> service.buscarPorLivro(""));
+    void givenInvalidChapter_whenBuscar_thenThrowsAndDoesNotUseRepository() {
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.buscar("Gênesis", 0, null));
+        assertEquals(ExceptionFixture.invalidChapter().getErrorCode(), exception.getErrorCode());
 
-        verify(repository, never())
-                .findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(anyInt());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void givenUnknownBook_whenBuscar_thenThrowsAndDoesNotUseRepository() {
+        ApiException exception = assertThrows(ApiException.class,
+                () -> service.buscar("Livro Inexistente", 1, null));
+        assertEquals(ExceptionFixture.unknownBook().getErrorCode(), exception.getErrorCode());
+
+        verifyNoInteractions(repository);
     }
 }
