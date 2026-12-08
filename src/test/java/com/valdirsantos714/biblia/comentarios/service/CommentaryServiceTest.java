@@ -32,8 +32,24 @@ class CommentaryServiceTest {
 
     @Test
     void givenGenesisBook_whenBuscarPorLivro_thenDelegatesToRepository() {
-        Commentary c1 = new Commentary(1L, 10, 1, 1, 1, 3, "Comentário sobre Gênesis 1:1-3");
-        Commentary c2 = new Commentary(2L, 10, 1, 4, 1, 5, "Comentário sobre Gênesis 1:4-5");
+        Commentary c1 = Commentary.builder()
+                .id(1L)
+                .bookNumber(10)
+                .chapterNumberFrom(1)
+                .verseNumberFrom(1)
+                .chapterNumberTo(1)
+                .verseNumberTo(3)
+                .text("Comentário sobre Gênesis 1:1-3")
+                .build();
+        Commentary c2 = Commentary.builder()
+                .id(2L)
+                .bookNumber(10)
+                .chapterNumberFrom(1)
+                .verseNumberFrom(4)
+                .chapterNumberTo(1)
+                .verseNumberTo(5)
+                .text("Comentário sobre Gênesis 1:4-5")
+                .build();
         List<Commentary> expected = List.of(c1, c2);
 
         when(repository.findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(10))
@@ -48,7 +64,15 @@ class CommentaryServiceTest {
 
     @Test
     void givenBookAbbreviation_whenBuscarPorLivro_thenReturnsComments() {
-        Commentary c = new Commentary(1L, 230, 23, 1, 23, 6, "Salmo 23");
+        Commentary c = Commentary.builder()
+                .id(1L)
+                .bookNumber(230)
+                .chapterNumberFrom(23)
+                .verseNumberFrom(1)
+                .chapterNumberTo(23)
+                .verseNumberTo(6)
+                .text("Salmo 23")
+                .build();
         when(repository.findByBookNumberOrderByChapterNumberFromAscVerseNumberFromAsc(230))
                 .thenReturn(List.of(c));
 

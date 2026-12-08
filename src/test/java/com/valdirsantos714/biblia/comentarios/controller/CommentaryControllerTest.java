@@ -32,8 +32,24 @@ class CommentaryControllerTest {
 
     @Test
     void givenExistingComments_whenGetByBook_thenReturnsOkWithList() throws Exception {
-        Commentary c1 = new Commentary(1L, 10, 1, 1, 1, 3, "Comentário 1");
-        Commentary c2 = new Commentary(2L, 10, 1, 4, 1, 5, "Comentário 2");
+        Commentary c1 = Commentary.builder()
+                .id(1L)
+                .bookNumber(10)
+                .chapterNumberFrom(1)
+                .verseNumberFrom(1)
+                .chapterNumberTo(1)
+                .verseNumberTo(3)
+                .text("Comentário 1")
+                .build();
+        Commentary c2 = Commentary.builder()
+                .id(2L)
+                .bookNumber(10)
+                .chapterNumberFrom(1)
+                .verseNumberFrom(4)
+                .chapterNumberTo(1)
+                .verseNumberTo(5)
+                .text("Comentário 2")
+                .build();
 
         when(commentaryService.buscarPorLivro(eq("Gênesis"))).thenReturn(List.of(c1, c2));
 
