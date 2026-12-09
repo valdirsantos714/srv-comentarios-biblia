@@ -12,7 +12,7 @@
 
     <groupId>com.valdirsantos714.biblia</groupId>
     <artifactId>comentarios</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <name>SRV Comentarios da Bíblia</name>
     <description>API REST para consulta de comentários bíblicos por livro, capítulo e autor.</description>
 
