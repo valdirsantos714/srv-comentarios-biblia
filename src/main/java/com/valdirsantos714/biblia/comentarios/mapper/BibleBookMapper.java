@@ -1,4 +1,8 @@
-package com.valdirsantos714.biblia.comentarios.util;
+package com.valdirsantos714.biblia.comentarios.mapper;
+
+import com.valdirsantos714.biblia.comentarios.exception.ApiException;
+import com.valdirsantos714.biblia.comentarios.exception.ErrorCode;
+import org.springframework.http.HttpStatus;
 
 import java.text.Normalizer;
 import java.util.Collections;
@@ -106,8 +110,18 @@ public final class BibleBookMapper {
     }
 
     public static int toBookNumberOrThrow(String bookInput) {
+        if (bookInput == null || bookInput.isBlank()) {
+            throw new ApiException(
+                    ErrorCode.SRV_COMENTARIOS_001,
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
         return toBookNumber(bookInput)
-                .orElseThrow(() -> new IllegalArgumentException("Livro bíblico não reconhecido: " + bookInput));
+                .orElseThrow(() -> new ApiException(
+                        ErrorCode.SRV_COMENTARIOS_002,
+                        HttpStatus.NOT_FOUND
+                ));
     }
 
     public static String normalize(String input) {

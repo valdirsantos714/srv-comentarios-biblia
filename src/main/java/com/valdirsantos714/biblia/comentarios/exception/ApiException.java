@@ -1,0 +1,29 @@
+package com.valdirsantos714.biblia.comentarios.exception;
+
+import org.springframework.http.HttpStatus;
+
+public class ApiException extends RuntimeException {
+
+    private final ErrorCode errorCode;
+    private final HttpStatus status;
+
+    public ApiException(ErrorCode errorCode, HttpStatus status) {
+        super(errorCode.getMessage());
+        this.errorCode = errorCode;
+        this.status = status;
+    }
+
+    public ApiException(ErrorCode errorCode, HttpStatus status, String detail) {
+        super(detail);
+        this.errorCode = errorCode;
+        this.status = status;
+    }
+
+    public ErrorCode getErrorCode() {
+        return errorCode;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
+    }
+}

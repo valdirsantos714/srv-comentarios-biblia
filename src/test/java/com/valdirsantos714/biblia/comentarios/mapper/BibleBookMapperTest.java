@@ -1,5 +1,7 @@
-package com.valdirsantos714.biblia.comentarios.util;
+package com.valdirsantos714.biblia.comentarios.mapper;
 
+import com.valdirsantos714.biblia.comentarios.exception.ApiException;
+import com.valdirsantos714.biblia.comentarios.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -71,15 +73,18 @@ class BibleBookMapperTest {
     }
 
     @Test
-    void givenInvalidInput_whenToBookNumberOrThrow_thenThrowsIllegalArgumentException() {
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
+    void givenInvalidInput_whenToBookNumberOrThrow_thenThrowsApiException() {
+        ApiException unknownBook = assertThrows(
+                ApiException.class,
                 () -> BibleBookMapper.toBookNumberOrThrow("Livro Inexistente")
         );
-        assertTrue(ex.getMessage().contains("Livro Inexistente"));
+        assertEquals(ErrorCode.SRV_COMENTARIOS_002, unknownBook.getErrorCode());
 
-        assertThrows(IllegalArgumentException.class, () -> BibleBookMapper.toBookNumberOrThrow(null));
-        assertThrows(IllegalArgumentException.class, () -> BibleBookMapper.toBookNumberOrThrow(""));
+        ApiException missingBook = assertThrows(ApiException.class,
+                () -> BibleBookMapper.toBookNumberOrThrow(null));
+        assertEquals(ErrorCode.SRV_COMENTARIOS_001, missingBook.getErrorCode());
+
+        assertThrows(ApiException.class, () -> BibleBookMapper.toBookNumberOrThrow(""));
     }
 
     @Test
