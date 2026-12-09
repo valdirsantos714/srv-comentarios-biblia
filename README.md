@@ -148,11 +148,15 @@ CREATE DATABASE comentarios;
 
 As configurações podem ser informadas pelas variáveis de ambiente:
 
-| Variável | Padrão |
-|---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/comentarios` |
-| `DB_USERNAME` | `postgres` |
-| `DB_PASSWORD` | vazio |
+| Variável | Padrão                                                                        |
+|---|-------------------------------------------------------------------------------|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/comentarios`                                |
+| `DB_USERNAME` | `postgres`                                                                    |
+| `DB_PASSWORD` | vazio                                                                         |
+| `APP_NAME` | `SRV-COMENTARIOS-BIBLIA`                                                                        |
+| `OPENAPI_TITLE` | `SRV Comentarios da Bíblia`                                                   |
+| `OPENAPI_DESCRIPTION` | `API REST para consulta de comentários bíblicos por livro, capítulo e autor.` |
+| `OPENAPI_VERSION` | `1.0.0`                                                                       |
 
 Exemplo no Windows PowerShell:
 
