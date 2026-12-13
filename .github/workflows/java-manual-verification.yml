@@ -17,7 +17,7 @@ jobs:
   call-build-backend:
     uses: valdirsantos714/reusable_workflows/.github/workflows/build-java.yaml@main
     with:
-      java-version: '17'
+      java-version: '25'
       push-image: ${{ github.event.inputs.execution_mode == 'Build + Push to Docker Hub' }}
       docker-image-name: srv-comentarios-biblia
     secrets:
