@@ -1,4 +1,4 @@
-# SRV Comentarios da Bíblia
+# SRV Comentários da Bíblia
 
 API REST para consulta de comentários bíblicos por livro, capítulo e autor. O projeto normaliza nomes e abreviações dos livros bíblicos, consulta comentários armazenados no PostgreSQL e permite filtrar os resultados por **Shedd** ou **Spurgeon**.
 
@@ -13,13 +13,13 @@ API REST para consulta de comentários bíblicos por livro, capítulo e autor. O
 
 ## Tecnologias utilizadas
 
-- Java 17
-- Spring Boot 4.0.7
+- Java 25
+- Spring Boot 4.2.0
 - Spring Web MVC
 - Spring Data JPA / Hibernate
 - PostgreSQL
 - Flyway
-- SpringDoc OpenAPI / Swagger UI
+- SpringDoc OpenAPI / Swagger UI 3.2.1
 - Spring Boot Actuator
 - Bean Validation
 - Lombok
@@ -50,7 +50,7 @@ src/
 ### Consultar comentários
 
 ```http
-GET /api/commentaries?book={livro}&chapter={capitulo}&author={autor}
+GET /srv-comentarios-biblia/api/commentaries?book={livro}&chapter={capitulo}&author={autor}
 ```
 
 Parâmetros:
@@ -64,9 +64,9 @@ Parâmetros:
 Exemplos:
 
 ```bash
-curl "http://localhost:8080/api/commentaries?book=Gênesis&chapter=1"
-curl "http://localhost:8080/api/commentaries?book=Gn&chapter=1&author=Shedd"
-curl "http://localhost:8080/api/commentaries?book=Mateus&chapter=5&author=Spurgeon"
+curl "http://localhost:8081/srv-comentarios-biblia/api/commentaries?book=Gênesis&chapter=1"
+curl "http://localhost:8081/srv-comentarios-biblia/api/commentaries?book=Gn&chapter=1&author=Shedd"
+curl "http://localhost:8081/srv-comentarios-biblia/api/commentaries?book=Mateus&chapter=5&author=Spurgeon"
 ```
 
 Exemplo de resposta:
@@ -96,13 +96,13 @@ Exemplo de resposta:
 
 ### Documentação da API
 
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
-- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+- Swagger UI: `http://localhost:8081/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8081/v3/api-docs`
 
 ### Monitoramento
 
-- Health: `http://localhost:8080/actuator/health`
-- Informações do Actuator: `http://localhost:8080/actuator`
+- Health: `http://localhost:8081/actuator/health`
+- Informações do Actuator: `http://localhost:8081/actuator`
 
 ## Respostas de erro
 
@@ -111,10 +111,10 @@ Os erros são retornados em JSON padronizado:
 ```json
 {
   "timestamp": "2026-12-09T14:29:00Z",
-  "status": 400,
-  "code": "SRV_COMENTARIOS_004",
-  "message": "Capítulo inválido",
-  "path": "/api/commentaries"
+  "status": 404,
+  "code": "SRV_COMENTARIOS_002",
+  "message": "Livro não encontrado",
+  "path": "/srv-comentarios-biblia/api/commentaries"
 }
 ```
 
@@ -154,9 +154,9 @@ As configurações podem ser informadas pelas variáveis de ambiente:
 | `DB_USERNAME` | `postgres`                                                                    |
 | `DB_PASSWORD` | vazio                                                                         |
 | `APP_NAME` | `SRV-COMENTARIOS-BIBLIA`                                                                        |
-| `OPENAPI_TITLE` | `SRV Comentarios da Bíblia`                                                   |
+| `OPENAPI_TITLE` | `SRV Comentários da Bíblia`                                                   |
 | `OPENAPI_DESCRIPTION` | `API REST para consulta de comentários bíblicos por livro, capítulo e autor.` |
-| `OPENAPI_VERSION` | `1.0.0`                                                                       |
+| `OPENAPI_VERSION` | `1.1.0`                                                                       |
 
 Exemplo no Windows PowerShell:
 
@@ -170,7 +170,7 @@ $env:DB_PASSWORD="sua_senha"
 
 Pré-requisitos:
 
-- JDK 17
+- JDK 25
 - PostgreSQL
 - Maven 
 
@@ -186,7 +186,7 @@ No Linux/macOS:
 mvn spring-boot:run
 ```
 
-A aplicação iniciará na porta `8080`.
+A aplicação iniciará na porta `8081` por padrão.
 
 ## Executando com Docker
 
@@ -199,7 +199,7 @@ docker build -t comentarios-api .
 Execute a aplicação conectada ao PostgreSQL:
 
 ```bash
-docker run --rm -p 8080:8080 \
+docker run --rm -p 8081:8081 \
   -e DB_URL="jdbc:postgresql://host.docker.internal:5432/comentarios" \
   -e DB_USERNAME="postgres" \
   -e DB_PASSWORD="sua_senha" \

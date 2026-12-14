@@ -37,3 +37,6 @@ logging:
   level:
     org.flywaydb: DEBUG
     org.springframework.boot.autoconfigure.flyway: DEBUG
+
+server:
+  port: ${SERVER_PORT:8081}
