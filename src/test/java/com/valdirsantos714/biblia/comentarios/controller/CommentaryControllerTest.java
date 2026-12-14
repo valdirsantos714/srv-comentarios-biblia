@@ -7,6 +7,9 @@ import com.valdirsantos714.biblia.comentarios.fixtures.ExceptionFixture;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+
+import com.valdirsantos714.biblia.comentarios.exception.GlobalExceptionHandler;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CommentaryController.class)
+@Import(GlobalExceptionHandler.class)
 class CommentaryControllerTest {
 
     @Autowired
@@ -36,7 +40,7 @@ class CommentaryControllerTest {
 
         when(commentaryService.buscar(eq("Gênesis"), eq(1), isNull())).thenReturn(comments);
 
-        mockMvc.perform(get("/api/commentaries")
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries")
                         .param("book", "Gênesis")
                         .param("chapter", "1"))
                 .andExpect(status().isOk())
@@ -54,7 +58,7 @@ class CommentaryControllerTest {
     void givenBookChapterAndAuthor_whenGet_thenReturnsFilteredComments() throws Exception {
         when(commentaryService.buscar(eq("Gênesis"), eq(1), eq("Shedd"))).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/commentaries")
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries")
                         .param("book", "Gênesis")
                         .param("chapter", "1")
                         .param("author", "Shedd"))
@@ -69,7 +73,7 @@ class CommentaryControllerTest {
         when(commentaryService.buscar(eq("Gênesis"), eq(1), isNull()))
                 .thenThrow(new RuntimeException("Falha inesperada"));
 
-        mockMvc.perform(get("/api/commentaries")
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries")
                         .param("book", "Gênesis")
                         .param("chapter", "1"))
                 .andExpect(status().isInternalServerError())
@@ -79,13 +83,13 @@ class CommentaryControllerTest {
 
     @Test
     void givenMissingBook_whenGet_thenReturnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/commentaries").param("chapter", "1"))
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries").param("chapter", "1"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void givenMissingChapter_whenGet_thenReturnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/commentaries").param("book", "Gênesis"))
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries").param("book", "Gênesis"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -94,7 +98,7 @@ class CommentaryControllerTest {
         when(commentaryService.buscar(eq("Gênesis"), eq(1), eq("Calvino")))
                 .thenThrow(ExceptionFixture.unavailableAuthor());
 
-        mockMvc.perform(get("/api/commentaries")
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries")
                         .param("book", "Gênesis")
                         .param("chapter", "1")
                         .param("author", "Calvino"))
@@ -104,24 +108,14 @@ class CommentaryControllerTest {
     }
 
     @Test
-    void givenInvalidBookOrChapter_whenGet_thenReturnsNotFound() throws Exception {
+    void givenUnknownBook_whenGet_thenReturnsNotFound() throws Exception {
         when(commentaryService.buscar(eq("Inexistente"), eq(1), isNull()))
                 .thenThrow(ExceptionFixture.unknownBook());
 
-        mockMvc.perform(get("/api/commentaries")
+        mockMvc.perform(get("/srv-comentarios-biblia/api/commentaries")
                         .param("book", "Inexistente")
                         .param("chapter", "1"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("SRV_COMENTARIOS_002"));
-
-        when(commentaryService.buscar(eq("Gênesis"), eq(0), isNull()))
-                .thenThrow(ExceptionFixture.invalidChapter());
-
-        mockMvc.perform(get("/api/commentaries")
-                        .param("book", "Gênesis")
-                        .param("chapter", "0"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("SRV_COMENTARIOS_004"))
-                .andExpect(jsonPath("$.message").value("Capítulo inválido"));
     }
 }

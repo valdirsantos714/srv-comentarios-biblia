@@ -79,9 +79,20 @@ class CommentaryServiceTest {
     }
 
     @Test
-    void givenInvalidChapter_whenBuscar_thenThrowsAndDoesNotUseRepository() {
+    void givenZeroChapter_whenBuscar_thenReturnsGeneralBookComments() {
+        when(repository.findByBookNumberAndChapterNumberFromOrderByVerseNumberFromAsc(10, 0))
+                .thenReturn(List.of());
+
+        List<Commentary> result = service.buscar("Gênesis", 0, null);
+
+        assertTrue(result.isEmpty());
+        verify(repository).findByBookNumberAndChapterNumberFromOrderByVerseNumberFromAsc(10, 0);
+    }
+
+    @Test
+    void givenNegativeChapter_whenBuscar_thenThrowsAndDoesNotUseRepository() {
         ApiException exception = assertThrows(ApiException.class,
-                () -> service.buscar("Gênesis", 0, null));
+                () -> service.buscar("Gênesis", -1, null));
         assertEquals(ExceptionFixture.invalidChapter().getErrorCode(), exception.getErrorCode());
 
         verifyNoInteractions(repository);

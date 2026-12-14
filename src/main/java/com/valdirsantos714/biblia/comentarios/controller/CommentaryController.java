@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Slf4j
 @RestController
-@RequestMapping("/api/commentaries")
+@RequestMapping("/srv-comentarios-biblia/api")
 @Tag(name = "Comentários", description = "Consulta de comentários bíblicos por livro e capítulo")
 public class CommentaryController {
 
@@ -30,7 +32,7 @@ public class CommentaryController {
         this.commentaryService = commentaryService;
     }
 
-    @GetMapping
+    @GetMapping("/commentaries")
     @Operation(
             summary = "Buscar comentários bíblicos",
             description = "Retorna os comentários de um livro e capítulo. É possível filtrar pelo autor Shedd ou Spurgeon."
@@ -53,6 +55,7 @@ public class CommentaryController {
             @Parameter(description = "Autor do comentário: Shedd ou Spurgeon", example = "Shedd")
             @RequestParam(value = "author", required = false) String author
     ) {
+        log.info("Buscando comentários usando os seguintes parâmetros (book={}, chapter={}, author={})", book, chapter, author);
         return ResponseEntity.ok(commentaryService.buscar(book, chapter, author));
     }
 }
